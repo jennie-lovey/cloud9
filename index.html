@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cloud 9 Lingerie — Beyond pink. Elevate your every day with effortless comfort and a dreamlike state of mind.">
+    <title>Cloud 9 Lingerie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== LOADING SCREEN ========== */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #f5ddd3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: clamp(80px, 12vw, 160px);
+            line-height: 1;
+            background-image: url('hero image.png');
+            background-size: cover;
+            background-position: center;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            animation: loadingPulse 1.8s ease-in-out infinite;
+            display: flex;
+            align-items: flex-end;
+            gap: 0;
+            letter-spacing: -2px;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e63232;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 0.6; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5ddd3;
+            color: #2d2d2d;
+            line-height: 1.6;
+        }
+
+        /* ========== MAIN CONTAINER ========== */
+        .page-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            background-color: #f5ddd3;
+        }
+
+        /* ========== HERO HEADER SECTION ========== */
+        .hero-header {
+            background-color: #f8d7d0;
+            padding: 40px 50px 0;
+        }
+
+        /* Large CLOUD 9 text with image fill */
+        .brand-title-container {
+            position: relative;
+            width: 100%;
+            background-color: #f8d7d0;
+            padding: 40px 50px 0;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 0;
+            width: 100%;
+        }
+
+        .brand-title-text {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: clamp(100px, 14vw, 200px);
+            line-height: 1.2;
+            letter-spacing: -4px;
+            background-image: url('hero image.png');
+            background-size: cover;
+            background-position: center;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            display: inline-block;
+            transition: transform 0.4s ease, filter 0.4s ease;
+            cursor: pointer;
+        }
+
+        .brand-title-text:hover {
+            transform: scale(1.03);
+            filter: drop-shadow(0 4px 20px rgba(0,0,0,0.15));
+        }
+
+        /* Image popup overlay */
+        .image-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            cursor: pointer;
+        }
+
+        .image-popup.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .image-popup img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+        }
+
+        .image-popup.open img {
+            transform: scale(1);
+        }
+
+        .brand-subtitle {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(40px, 5.5vw, 80px);
+            color: #e63232;
+            font-weight: 600;
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-25%);
+            z-index: 2;
+            font-style: italic;
+            transition: transform 0.4s ease, color 0.4s ease, text-shadow 0.4s ease;
+            cursor: default;
+        }
+
+        .brand-subtitle:hover {
+            transform: translateX(-25%) scale(1.08);
+            text-shadow: 0 0 24px rgba(230, 50, 50, 0.4);
+        }
+
+        /* Taglines */
+        .taglines {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: -20px;
+            padding: 0 0 24px;
+        }
+
+        .tagline-left,
+        .tagline-right {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            color: #3a3a3a;
+            max-width: 180px;
+            line-height: 1.5;
+        }
+
+        .tagline-right {
+            text-align: right;
+        }
+
+        /* ========== DESCRIPTION SECTION ========== */
+        .description-section {
+            text-align: center;
+            padding: 32px 50px 20px;
+            background-color: #f8d7d0;
+        }
+
+        .description-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            color: #2d2d2d;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ========== HERO IMAGE SECTION ========== */
+        .hero-image-section {
+            position: relative;
+            width: 100%;
+            overflow: visible;
+            background-color: #f5ddd3;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            width: 100%;
+            max-height: 720px;
+            overflow: hidden;
+            transition: transform 0.6s ease;
+        }
+
+        .hero-image-wrapper:hover {
+            transform: scale(1.008);
+        }
+
+        .hero-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+            transition: filter 0.6s ease;
+        }
+
+        .hero-image-wrapper:hover img {
+            filter: brightness(1.03) contrast(1.02);
+        }
+
+        /* Floating product images */
+        .floating-product {
+            position: absolute;
+            z-index: 3;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        filter 0.4s ease;
+            cursor: pointer;
+        }
+
+        .floating-product:hover,
+        .floating-product:active {
+            filter: drop-shadow(0 12px 32px rgba(0,0,0,0.25));
+        }
+
+        .floating-product img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.15));
+            transition: transform 0.4s ease, filter 0.4s ease;
+            display: block;
+            border-radius: 8px;
+            pointer-events: none;
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
+        .floating-product:hover img,
+        .floating-product:active img {
+            transform: scale(1.12) rotate(-3deg);
+            filter: drop-shadow(0 12px 32px rgba(0,0,0,0.25));
+        }
+
+        .product-label {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            color: #2d2d2d;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 4px 12px;
+            border-radius: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .floating-product:hover .product-label,
+        .floating-product:active .product-label {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        .product-left {
+            left: 1%;
+            top: 10%;
+            width: 160px;
+            height: auto;
+        }
+
+        .product-right-top {
+            right: 2%;
+            top: 5%;
+            width: 160px;
+            height: auto;
+        }
+
+        .product-right-bottom {
+            right: 2%;
+            bottom: 5%;
+            width: 150px;
+            height: auto;
+        }
+
+        /* Pink pajama set on right - build from separate pieces */
+        .product-right-top-set {
+            right: 1%;
+            top: -8%;
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .product-right-top-set img {
+            filter: drop-shadow(0 4px 16px rgba(0,0,0,0.12));
+        }
+
+        /* ========== CATEGORY CARDS ========== */
+        .category-section {
+            padding: 24px 20px 40px;
+            background-color: #f5ddd3;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4 / 5;
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .category-card:hover img {
+            transform: scale(1.06);
+        }
+
+        .category-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0) 30%,
+                rgba(0,0,0,0.08) 100%
+            );
+            transition: opacity 0.4s ease;
+        }
+
+        .category-card:hover::after {
+            opacity: 0.85;
+        }
+
+        .category-label {
+            position: absolute;
+            top: 24px;
+            left: 28px;
+            z-index: 2;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(36px, 4vw, 56px);
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+            transition: transform 0.4s ease, text-shadow 0.4s ease;
+        }
+
+        .category-card:hover .category-label {
+            transform: translateY(-2px);
+            text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .category-cta {
+            position: absolute;
+            bottom: 24px;
+            right: 28px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 10px 18px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-cta:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateX(6px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .category-cta .arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .category-cta:hover .arrow {
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        /* ========== SUBTLE ANIMATIONS ========== */
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .floating-product {
+            animation: floatUp 5s ease-in-out infinite;
+        }
+
+        .floating-product:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .floating-product:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .floating-product:nth-child(4) {
+            animation-delay: 0.5s;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .hero-header {
+                padding: 30px 30px 0;
+            }
+
+            .product-left {
+                width: 120px;
+            }
+
+            .product-right-top-set {
+                width: 140px;
+            }
+
+            .product-right-bottom {
+                width: 110px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-header {
+                padding: 20px 20px 0;
+            }
+
+            .taglines {
+                flex-direction: column;
+                gap: 8px;
+                margin-top: 0;
+                padding-bottom: 16px;
+            }
+
+            .tagline-right {
+                text-align: left;
+            }
+
+            .description-section {
+                padding: 20px 20px 16px;
+            }
+
+            .description-text {
+                font-size: 13px;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .product-left,
+            .product-right-top-set,
+            .product-right-bottom {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loading-logo">
+            <span>CLOUD</span>
+            <span>9</span>
+        </div>
+        <div class="loading-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="image-popup" id="image-popup">
+        <img src="hero image.png" alt="Cloud 9 Lingerie">
+    </div>
+
+    <div class="page-wrapper">
+        <!-- HERO HEADER -->
+        <section class="hero-header" id="hero-header">
+            <div class="brand-title-container">
+                <div class="brand-title">
+                    <span class="brand-title-text">CLOUD 9</span>
+                </div>
+                <span class="brand-subtitle">lingerie</span>
+            </div>
+
+            <div class="taglines">
+                <p class="tagline-left">beyond pink:<br>elevate your every day</p>
+                <p class="tagline-right">we're introducing a new standard. discover cloud 9 lingerie.</p>
+            </div>
+        </section>
+
+        <!-- DESCRIPTION -->
+        <section class="description-section">
+            <p class="description-text">
+                forget boundaries. our latest collections are designed for effortless comfort and a dreamlike state of mind. we believe that your first layer should be your softest thought.
+            </p>
+        </section>
+
+        <!-- HERO IMAGE WITH FLOATING PRODUCTS -->
+        <section class="hero-image-section" id="hero-image">
+            <div class="hero-image-wrapper">
+                <img src="hero image.png" alt="Cloud 9 Lingerie — Bold, expressive, free" id="hero-main-img">
+
+                <!-- Left floating product: blue loungewear set -->
+                <div class="floating-product product-left" id="product-blue-set">
+                    <img src="image 140.png" alt="Blue loungewear set">
+                    <span class="product-label">Dream Set</span>
+                </div>
+
+                <!-- Right top: Paul Frank tee -->
+                <div class="floating-product product-right-top" id="product-tee">
+                    <img src="image 142.png" alt="Paul Frank graphic tee">
+                    <span class="product-label">Graphic Tee</span>
+                </div>
+
+                <!-- Right bottom: pink pajama set -->
+                <div class="floating-product product-right-bottom" id="product-pink-set">
+                    <img src="image 143.png" alt="Pink pajama set">
+                    <span class="product-label">Pajama Set</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORY CARDS -->
+        <section class="category-section" id="categories">
+            <div class="category-grid">
+                <!-- Women Card -->
+                <div class="category-card" id="card-women">
+                    <img src="section image.png" alt="Women's Collection — Dreamweave Pajamas">
+                    <span class="category-label">Women</span>
+                    <a href="#" class="category-cta" id="cta-women">
+                        Dreamweave Pajamas
+                        <span class="arrow">❯</span>
+                    </a>
+                </div>
+
+                <!-- Men Card -->
+                <div class="category-card" id="card-men">
+                    <img src="image 146.png" alt="Men's Collection — Foundation Pajamas">
+                    <span class="category-label">Men</span>
+                    <a href="#" class="category-cta" id="cta-men">
+                        Foundation Pajamas
+                        <span class="arrow">❯</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading-screen').classList.add('hidden');
+            }, 1200);
+        });
+
+        // Drag floating products
+        document.querySelectorAll('.floating-product').forEach(function(el) {
+            let isDragging = false;
+            let startX, startY, offsetX = 0, offsetY = 0;
+
+            function onStart(e) {
+                let point = e.touches ? e.touches[0] : e;
+                isDragging = true;
+                startX = point.clientX;
+                startY = point.clientY;
+                el.style.cursor = 'grabbing';
+                el.style.animation = 'none';
+                e.preventDefault();
+            }
+
+            function onMove(e) {
+                if (!isDragging) return;
+                let point = e.touches ? e.touches[0] : e;
+                let dx = point.clientX - startX;
+                let dy = point.clientY - startY;
+                offsetX += dx;
+                offsetY += dy;
+                startX = point.clientX;
+                startY = point.clientY;
+                el.style.transform = 'translate(' + offsetX + 'px, ' + offsetY + 'px)';
+                e.preventDefault();
+            }
+
+            function onEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                el.style.cursor = 'grab';
+                el.style.animation = '';
+            }
+
+            el.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            el.addEventListener('touchstart', onStart, {passive: false});
+            window.addEventListener('touchmove', onMove, {passive: false});
+            window.addEventListener('touchend', onEnd);
+            el.style.cursor = 'grab';
+        });
+
+        // Click CLOUD 9 to pop up hero image
+        var title = document.querySelector('.brand-title-text');
+        var popup = document.getElementById('image-popup');
+        if (title && popup) {
+            title.addEventListener('click', function() {
+                popup.classList.add('open');
+            });
+            popup.addEventListener('click', function() {
+                popup.classList.remove('open');
+            });
+        }
+    </script>
+</body>
+</html>
